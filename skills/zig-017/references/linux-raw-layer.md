@@ -69,7 +69,7 @@ There is no bare `send` or `recv`. Use `sendto`/`recvfrom`, or the `msg` forms.
 ## Two landmines
 
 `std.posix.setsockopt` maps `.INVAL => unreachable`, which is undefined
-behaviour in `ReleaseFast` and a process kill in `Debug`. Use it for options
+behaviour in fast mode and a process kill in debug. Use it for options
 where `EINVAL` is a programming bug, such as `TCP_NODELAY` or `SO_REUSEADDR`.
 For an option whose `EINVAL` is a real runtime failure, call
 `linux.setsockopt` and decode errno. It also type-checks `SO_RCVTIMEO` and

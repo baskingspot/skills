@@ -142,7 +142,7 @@ Two landmines that have not moved:
   no default, so `.{ .mode = .stream }` is mandatory. `protocol` and `timeout`
   have defaults.
 - `std.posix.setsockopt` maps `EINVAL` to `unreachable`, which is undefined
-  behaviour in `ReleaseFast`. For an option where `EINVAL` is a real failure,
+  behaviour in fast mode. For an option where `EINVAL` is a real failure,
   use the raw layer and decode errno.
 
 ## Io error sets are narrow

@@ -163,7 +163,7 @@ read cursor over memory you own. They do not build on 0.17 yet. Write the
 
 ## Arithmetic and safety
 
-`ReleaseFast` wraps `+` and `-` silently, truncates `@intCast`, and erases
+Fast mode wraps `+` and `-` silently, truncates `@intCast`, and erases
 `std.debug.assert`. Pick the tool by where the operands come from:
 
 - A length, count, or offset from input or the wire is validated in every build
