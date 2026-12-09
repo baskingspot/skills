@@ -49,10 +49,9 @@ Both read `skills/` from this repo, so nothing is written twice.
 Install the one that matches the project's `build.zig.zon`. `zig-017` covers
 everything `zig-016` does, so a project that ports does not need both.
 
-What `zig-017` cannot tell you yet: stdx and testingx declare
-`minimum_zig_version = "0.16.0"` and fail to configure on 0.17, on
-`b.graph.random_seed` in their own build scripts. The skill says so, and says
-what to write instead until they port.
+The org's own packages are on 0.17 with it: stdx v0.7.0 and testingx v0.6.0
+declare `minimum_zig_version = "0.17.0"`. For anything else that has not
+ported, `zig-017` gives the two errors to recognise and what to write instead.
 
 `tiger-style` is a choice, not a version match: it is TigerBeetle's doctrine,
 restated, and it puts safety over performance over developer experience in a way
