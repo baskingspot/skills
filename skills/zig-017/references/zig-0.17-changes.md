@@ -72,9 +72,45 @@ and `std.Build` exposes no accessor.
 error: no field named 'random_seed' in struct 'Build.Graph'
 ```
 
-testingx and stdx v0.3.0 both pass `--seed=0x{x}` from this field, so both
-fail to configure on 0.17. A test runner that takes a seed gets it from the
-runner instead: `--seed` is again a CLI flag, this time on the build.
+A test runner used to pass `--seed=0x{x}` from this field, so a package that
+did fails to configure on 0.17 until it ports. A runner that takes a seed gets
+it from the runner instead: `--seed` is again a CLI flag, this time on the
+build.
+
+### The build runner override is gone
+
+`zig build --build-runner FILE` was how tooling ran a project's build script and
+read the graph instead of executing it. 0.17 split the script (the configurer)
+from the executor (the maker) and deleted the flag, with no deprecation:
+
+```
+error: unrecognized argument: --build-runner
+```
+
+A tool that needs a project's modules reads the serialized configuration
+instead. `zig build --print-configuration-path` prints the file and
+`std.Build.Configuration.loadFile(arena, io, file)` reads it, both in public
+`std`:
+
+```zig
+const config = try std.Build.Configuration.loadFile(arena, io, file);
+for (config.steps) |*step| {
+    const compile = step.extended.cast(&config, std.Build.Configuration.Step.Compile) orelse continue;
+    const module = compile.root_module.get(&config);
+    // module.import_table.get(&config).imports.mal.items(.name)
+}
+```
+
+`Package.Index.get(config).root_path` is a package's absolute directory, and
+`root_path ++ sub_path` resolves a module's root source file. Read `imports` as
+a `MultiArrayList` through `.items(.name)` and `.items(.module)`.
+
+Three limits to know before choosing this route:
+
+- `--print-configuration` (ZON) omits the module table, so it cannot answer this.
+- A module whose root source file a step generates cannot be resolved: the
+  configuration names the step, not the path it produces.
+- The build server protocol (`--listen=-`) does not expose module names yet.
 
 ### Renamed and split
 

@@ -34,13 +34,10 @@ behind it. Fix the script first.
 A dependency that has not ported blocks step 2, because its build script runs
 before yours. Check the dependency before you estimate the port.
 
-## Dependencies do not build yet
+## A dependency that has not ported
 
-stdx and testingx still declare `minimum_zig_version = "0.16.0"` and fail to
-configure on 0.17. Both fail on the same line, `b.graph.random_seed`. With that
-patched, the next error is `**` in their source.
-
-So on a 0.17 toolchain:
+`zig fetch --save` takes any package, whatever it targets, so the dependency's
+own build script is what blocks the configure phase:
 
 1. `zig fetch --save <url>` the package.
 2. Run `zig build`. If it fails inside `zig-pkg/<dep>/build.zig`, the package
@@ -49,6 +46,14 @@ So on a 0.17 toolchain:
 4. If there is none, write the std version and leave a comment naming the
    package you will swap in. Do not vendor a patched copy. The next `zig fetch`
    overwrites it.
+
+A 0.16 package fails in one of two places, and both messages are worth
+recognising: `error: no field named 'random_seed' in struct 'Build.Graph'` from
+its build script, then `binary operator '*' has whitespace on one side` from its
+source.
+
+The org's own packages are current: stdx v0.7.0 and testingx v0.6.0 declare
+`minimum_zig_version = "0.17.0"`.
 
 `zig fetch --save https://baskingspot.dev/<name>/vX.Y.Z.tar.gz` is still the
 install form for a released baskingspot package. The version is what decides
@@ -139,31 +144,39 @@ that change the most:
 
 ## Tests on 0.17
 
-testingx does not build on 0.17 yet, so wire the built-in runner and keep the
-output readable yourself:
+The built-in runner speaks a binary protocol to the build runner, so output
+piped to a file is unreadable and a test that writes to stdout can deadlock.
+testingx replaces it with plain text on stderr, and it builds on 0.17:
+
+```sh
+zig fetch --save https://baskingspot.dev/testingx/v0.6.0.tar.gz
+```
 
 ```zig
-const tests = b.addTest(.{ .root_module = mod });
+const testingx = b.dependency("testingx", .{ .target = target });
+
+const tests = b.addTest(.{
+    .root_module = mod,
+    .test_runner = .{ .path = testingx.path("src/runner.zig"), .mode = .simple },
+});
 const run_tests = b.addRunArtifact(tests);
 run_tests.addPassthruArgs();          // replaces if (b.args) |args| ...
 const test_step = b.step("test", "Run tests");
 test_step.dependOn(&run_tests.step);
 ```
 
-Three things about that wiring:
+Four things about that wiring:
 
 - `addPassthruArgs()` is the 0.17 replacement for forwarding `--`. `b.args` does
   not exist.
 - There is no build-script seed. `b.graph.random_seed` is gone and nothing
-  replaces it, so a runner that wants a seed takes it from its own flag. This
-  is why testingx and stdx fail to configure.
+  replaces it. A runner that takes a seed takes it from its own flag, and the
+  build script cannot supply one.
 - `test_step.dependOn(&run_tests.step)` runs the tests. Without it nothing
   runs, and the build still reports success.
-
-When testingx ports, the swap is the same shape: add the dependency, point
-`.test_runner` at `testingx.path("src/runner.zig")` with `.mode = .simple`, and
-pass the runner's flags. Do not port the `--seed` argument. There is no build
-seed to read.
+- A fuzz step leaves `.test_runner` null. Fuzzing speaks the compiler's server
+  protocol, which `.mode = .simple` skips, so the built-in runner is the only
+  one that can drive it.
 
 ## Reviewing Zig
 

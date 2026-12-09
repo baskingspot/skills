@@ -16,11 +16,16 @@ trigger, or removing a rule from a body is a breaking change.
   `references/zig-0.17.md`, and the house style, which holds on both versions.
   The migration is ordered by what breaks first in a real port: `b.args`, then
   `b.graph.random_seed`, then array multiplication, then the std renames.
-- `zig-017` says plainly that stdx and testingx do not configure on 0.17, and
-  gives the error and the workaround instead of a fetch line that fails.
 
 ### Changed
 
+- `zig-017` no longer says stdx and testingx fail to configure on 0.17. Both
+  released on 0.17 (stdx v0.7.0, testingx v0.6.0), so the skill points at them
+  and gives testingx's test-runner wiring. The advice for a dependency that has
+  not ported stays, for everything else.
+- `zig-017`'s changes reference names the removed build runner override
+  (`--build-runner`) and the serialized configuration that replaces it, so a
+  tool that read a build graph knows where the graph went.
 - `README.md` names `zig-017` as the skill to install on a 0.17 tree, and
   `zig-016` as the one for a project still on 0.16.
 - `zig-016` no longer says `std.mem.indexOf` is a compile error. It is a

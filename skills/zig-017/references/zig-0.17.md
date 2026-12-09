@@ -175,26 +175,27 @@ not handle.
 | One array per struct field  | `std.MultiArrayList(T)`            | Fixed length stays a plain `[N]T`.                     |
 | Cursive-free string lookup  | `std.StaticStringMap(V)`           | Built at comptime.                                     |
 
-The stdx containers in the 0.16 skill are named the same way in 0.17, but the
-package does not build on 0.17 yet. See [Dependencies](#dependencies-on-a-017-toolchain).
+The stdx containers in the 0.16 skill are named the same way in 0.17, and stdx
+v0.7.0 builds there.
 
-## Dependencies on a 0.17 toolchain
+## A dependency that has not ported
 
-stdx v0.2.1 and testingx v0.3.0 declare `minimum_zig_version = "0.16.0"`, and
-both fail to configure under 0.17. The first error is in their own build
-scripts:
+A 0.16 package fails to configure under 0.17 in its own build script before
+your source is read:
 
 ```
 error: no field named 'random_seed' in struct 'Build.Graph'
 ```
 
-With that patched out, the next failure is in the source:
+With that patched out, the next failure is in its source:
 
 ```
 error: binary operator '*' has whitespace on one side, but not the other
 ```
 
-So the order of operations in a 0.17 project is:
+stdx v0.7.0 and testingx v0.6.0 have ported and declare
+`minimum_zig_version = "0.17.0"`. For anything else, the order of operations in
+a 0.17 project is:
 
 1. `zig fetch --save <url>` the package you want.
 2. Run `zig build`. If it fails in `zig-pkg/<dep>/build.zig`, the package has
