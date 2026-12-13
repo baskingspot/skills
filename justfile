@@ -53,6 +53,7 @@ check:
 [doc("Check formatting, run the skill checks, and lint the workflows")]
 [group("lint")]
 lint: check
+    baskingspot-lint .
     nix fmt -- --ci
     oxfmt --check README.md AGENTS.md CHANGELOG.md skills eval .github
     ruff check scripts
