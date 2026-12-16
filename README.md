@@ -76,7 +76,7 @@ skills pinned to a commit or marked as an uncommitted draft.
 
 ## Working here
 
-`nix develop` provides every tool, and `direnv allow` loads it on entry. `just`
+Direnv loads the dev shell from `.envrc`, which provides every tool. `just`
 lists the recipes. `just ci` runs what CI runs: `skills-ref validate` for the
 specification, `scripts/check_skills.py` for this repo's rules, and the usual
 formatters and linters.

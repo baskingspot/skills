@@ -17,8 +17,10 @@ and the README for the person deciding whether to install it.
 ## Environment
 
 The flake is the tool contract, from `baskingspot/nix`, plus `skills-ref` from
-Matt's nixpkgs. `nix develop` provides the tools, `just` lists the recipes, and
-`just ci` runs what CI runs.
+Matt's nixpkgs. Direnv loads the dev shell from `.envrc`, which provides the
+tools. The shell is already in it, so run commands directly. For another
+directory's dev shell, use `direnv exec <dir> <command>`. `just` lists the
+recipes, and `just ci` runs what CI runs.
 
 ## Rules
 
