@@ -38,6 +38,9 @@ trigger, or removing a rule from a body is a breaking change.
   cares about it, a stable one-line result instead of a silent success and an
   unreadable failure block, and asks for a benchmark by name.
 - `tiger-style`, a restatement of TigerBeetle's Tiger Style, with attribution.
+- `design-for-verification`, Tim Culverhouse's principles for software whose
+  production behavior can be verified independently, deterministically, and
+  cheaply. It applies to any language.
 
 ### Changed
 

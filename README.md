@@ -18,6 +18,9 @@ carries the 0.16 to 0.17 migration. `zig-016` is the same skill for the previous
 toolchain. `tiger-style` is the stricter overlay, for code where a bug is data
 loss.
 
+`design-for-verification` applies to any language. It covers how to structure a
+program so its behavior can be tested cheaply and deterministically.
+
 ## Install
 
 Any agent that reads the [Agent Skills](https://agentskills.io) format, which is
@@ -40,11 +43,12 @@ Both read `skills/` from this repo, so nothing is written twice.
 
 ## What is here
 
-| Skill         | When an agent loads it                                                                                                                                      |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `zig-017`     | Writing new Zig 0.17, or porting a 0.16 tree to it. The 0.16 to 0.17 deltas, the primitive behind whatever is about to be hand-written, and the house style |
-| `zig-016`     | The same for a project still on 0.16: the 0.15 to 0.16 deltas, testingx, and the house style                                                                |
-| `tiger-style` | Reviewing Zig for safety, assertions, bounded flow, naming, or structure, or when a project already follows it                                              |
+| Skill                     | When an agent loads it                                                                                                                                      |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `zig-017`                 | Writing new Zig 0.17, or porting a 0.16 tree to it. The 0.16 to 0.17 deltas, the primitive behind whatever is about to be hand-written, and the house style |
+| `zig-016`                 | The same for a project still on 0.16: the 0.15 to 0.16 deltas, testingx, and the house style                                                                |
+| `tiger-style`             | Reviewing Zig for safety, assertions, bounded flow, naming, or structure, or when a project already follows it                                              |
+| `design-for-verification` | Designing or refactoring a system, drawing module, state, or I/O boundaries, or planning a test strategy                                                    |
 
 Install the one that matches the project's `build.zig.zon`. `zig-017` covers
 everything `zig-016` does, so a project that ports does not need both.
