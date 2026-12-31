@@ -39,9 +39,12 @@ const tag: Tag = @fromBackingInt(@as(u8, 2));  // 0.17
 
 Hoist `const testing = std.testing;` and keep tests at the bottom of the file
 they cover. Method order is `init`, `deinit`, public API, private helpers. The
-allocator is the first argument. A `const` becomes `pub const` only when it
-leaves the module. Free functions that take an enum become methods on it with a
-`comptime self`.
+allocator is the first argument. Name the allocator for its lifetime. Use `gpa`
+for a general purpose allocator, or when the caller can pass either. Use `arena`
+when the function or type expects an arena. A parameter or field of type
+`Allocator` never carries the name `alloc` or `allocator`. A `const` becomes
+`pub const` only when it leaves the module. Free
+functions that take an enum become methods on it with a `comptime self`.
 
 Comments explain why. A threshold, a protocol detail, or a non-obvious ordering
 gets a sentence. Document the reason, never the syntax.
@@ -83,7 +86,7 @@ real type, and a helper type nests inside the one that owns it.
 A file of standalone functions stays lowercase, `sys.zig` or `mem.zig`, and
 earns its existence only with real content. One function is not a file.
 
-## Imports: alias densely, never qualify in a body
+## Imports: alias what repeats or runs deep
 
 The import block is the table of contents, so bodies stay short.
 
@@ -100,14 +103,46 @@ const Ring = linux.IoUring;
 const Optimize = std.lang.Optimize;
 ```
 
-Every std path a body uses gets an alias, including single-use ones. A body
-never says `std.mem.eql` or `std.debug.assert`. A deep type path lifts to a
-PascalCase alias.
+An alias earns its line in two cases. A `std` path used two or more times in a
+file gets an alias. A path with two or more names after `std` gets an alias on
+its first use: `std.mem.eql`, `std.heap.page_allocator`,
+`std.meta.stringToEnum`. One use of a short path stays inline: `std.Io`,
+`std.ArrayList`, `std.fmt`.
+
+Count uses in function bodies and signatures, not in the import block. A path
+already reached through an alias (`mem.eql`, `testing.allocator`) is not
+qualified. A type path lifts to its own name: `std.heap.ArenaAllocator` becomes
+`ArenaAllocator`, never `Arena`.
 
 The exception is kernel types in snake_case, `linux.io_uring_cqe` and
 `linux.cmsghdr`. They stay qualified, because a PascalCase alias claims it is a
 Zig type, and [ziglint](https://github.com/rockorager/ziglint) flags the
 mismatch.
+
+## Words dispatch through an enum
+
+A word that selects among options is an enum, not a chain of string
+comparisons. Map the word once with `std.meta.stringToEnum` and switch on the
+result.
+
+```zig
+const Command = enum { build, run, test };
+
+const command = std.meta.stringToEnum(Command, name) orelse {
+    try stderr.print("unknown command '{s}'\n", .{name});
+    return 2;
+};
+return switch (command) {
+    .build => build(ctx),
+    .run => run(ctx),
+    .test => test(ctx),
+};
+```
+
+A chain of three or more equality tests against the same value hides a switch.
+Write the enum and the switch. An option spelling is different: `--help` is a token
+to strip, not a value of the domain enum, so a short list of spellings stays an
+`if`.
 
 ## A bool is a smell
 
@@ -160,6 +195,22 @@ For a fixed capacity held inside the value, the stdx containers are
 `stdx.buffer.Array(T, capacity)` for storage and `stdx.buffer.Slice(T)` for a
 read cursor over memory you own. They do not build on 0.17 yet. Write the
 `std.ArrayList` version and leave a comment naming the swap.
+
+## Format into a writer
+
+A function that formats text takes `*Io.Writer` and writes to it. The caller
+picks the sink, and the helper does not impose a buffer size or return a slice
+that borrows a caller buffer.
+
+```zig
+fn formatSize(out: *Io.Writer, bytes: u64) !void {
+    try units.writeSize(out, bytes);
+}
+```
+
+When a caller must keep the text, it allocates the result. When a caller needs
+several values on one line, one fixed writer is enough. Reset it with
+`writer.end = 0` before the next value.
 
 ## Arithmetic and safety
 
