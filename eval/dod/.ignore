@@ -1,0 +1,4 @@
+# The linter honours this file. Models ran on these exact sources, and some are
+# what a model wrote, so restyling them would change what the results describe.
+tasks/
+feature-tasks/
