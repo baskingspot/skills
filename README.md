@@ -41,6 +41,8 @@ pi install git:github.com/baskingspot/skills
 
 Both read `skills/` from this repo, so nothing is written twice.
 
+For PostgreSQL extensions, install the [pguana skill](https://github.com/baskingspot/pguana/tree/main/skills/pguana) with `npx skills add baskingspot/pguana`. It lives with the library so the SQL examples and API can change together.
+
 ## What is here
 
 | Skill                     | When an agent loads it                                                                                                                                      |
