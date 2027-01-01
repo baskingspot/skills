@@ -22,8 +22,11 @@ trigger, or removing a rule from a body is a breaking change.
   stays, for everything else. Its changes reference names the removed build
   runner override (`--build-runner`) and the serialized configuration that
   replaces it, so a tool that read a build graph knows where the graph went.
-  `README.md` names it as the skill to install on a 0.17 tree, and `zig-016` as
-  the one for a project still on 0.16.
+  Its style reference defines when a `std` path earns an alias: two uses in one
+  file, or two or more names after `std`. It also names allocator parameters
+  `gpa` or `arena`, dispatches command words through `std.meta.stringToEnum`,
+  and formats into an `*Io.Writer`. `README.md` names it as the skill to
+  install on a 0.17 tree, and `zig-016` as the one for a project still on 0.16.
 - `zig-016`, which points an agent at `std` and the baskingspot
   libraries before it writes a new container, parser, or codec. It carries the
   Zig 0.16 API deltas under `references/`, so the agent reaching for a primitive

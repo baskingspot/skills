@@ -133,14 +133,18 @@ that change the most:
   `std.zon.parse.Diagnostics` does it. A type with `.document` and `.failure`,
   or `.doc` and `.diagnostic`, is a Rust `Result` wearing Zig clothes.
 - A stateful type is its own file, named for it, holding `const Server = @This();`.
-- Alias at the top of the file. A body never says `std.mem.eql`.
+- Alias a `std` path used twice in a file, or a path with two names after
+  `std`. One use of `std.Io` stays inline.
 - No `usize` in a field or a local. Explicit widths, cast at the boundary.
 - A bool that gates more than one decision is an enum or a `std.EnumSet`.
 - A bit tag is a `packed struct(u64)`, not shifts and masks. `@bitCast` converts
   both ways.
 - 70 lines per function. Comments say why.
 - Method order is `init`, `deinit`, public API, helpers. The allocator is the
-  first argument.
+  first argument, named `gpa` or `arena`.
+- Parse a command or mode word with `std.meta.stringToEnum` and a `switch`.
+- Format into an `*Io.Writer`. A helper does not return a slice borrowed from a
+  caller buffer.
 
 ## Tests on 0.17
 
